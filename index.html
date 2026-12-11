@@ -121,10 +121,11 @@
     .done-icon { display: grid; width: 19px; height: 19px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; font-size: .75rem; }
     .tip { margin-top: 20px; padding: 17px 20px; border-left: 4px solid var(--orange); border-radius: 0 14px 14px 0; background: #fff8f3; color: var(--muted); }
     .tip strong { color: var(--wine); }
-    .completion { margin-top: 24px; padding: clamp(20px, 4vw, 32px); border: 1px solid #e8d5cb; border-radius: 22px; background: var(--paper); }
+    .completion { --completion-pad: clamp(20px, 4vw, 32px); margin-top: 24px; padding: 0; overflow: hidden; border: 1px solid #e8d5cb; border-radius: 22px; background: var(--paper); }
     .completion h2 { margin-bottom: 8px; }
-    .completion-copy { margin: 0 0 18px; color: var(--muted); }
-    .completion-layout { display: grid; grid-template-columns: minmax(0, 1fr) 180px; align-items: center; gap: clamp(20px, 5vw, 54px); }
+    .completion-copy { max-width: 430px; margin: 0 0 18px; color: var(--muted); }
+    .completion-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); align-items: stretch; gap: 26px; }
+    .completion-main { min-width: 0; padding: var(--completion-pad) 0 var(--completion-pad) var(--completion-pad); }
     .completion-fields { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .completion-fields label { display: grid; gap: 5px; color: var(--wine); font-size: .84rem; font-weight: 750; }
     .completion-fields input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); font: inherit; }
@@ -135,9 +136,9 @@
     .completion-status { min-height: 24px; margin: 11px 0 0; color: var(--muted); }
     .completion-status.success { color: var(--green); font-weight: 700; }
     .completion-status.error { color: #a12634; }
-    .completion-success { margin: 14px 0 0; padding: 15px; border-radius: 14px; background: #edf6f0; color: var(--green); }
+    .completion-success { margin: 24px; padding: 15px; border-radius: 14px; background: #edf6f0; color: var(--green); }
     .completion-success[hidden] { display: none; }
-    .teachers-sticker { display: block; justify-self: center; width: 164px; aspect-ratio: 1; overflow: hidden; border: 5px solid white; border-radius: 50%; background: var(--cream); object-fit: cover; object-position: center 28%; box-shadow: 0 8px 20px #7b254033; transform: rotate(3deg); }
+    .teachers-sticker { display: block; width: 100%; min-width: 0; aspect-ratio: 1; align-self: stretch; background: var(--cream); object-fit: cover; object-position: center 28%; }
     .platform-back-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border: 1px solid #b7d2c1; border-radius: 999px; background: white; color: var(--green); font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
     .platform-back-button:hover { border-color: var(--green); background: #f7fcf8; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 30px; color: var(--muted); font-size: .82rem; }
@@ -151,13 +152,14 @@
       .toolbar { align-items: stretch; }
       .voice-control { width: 100%; }
       .cards { grid-template-columns: 1fr; }
-      .completion-layout { grid-template-columns: minmax(0, 1fr) 112px; gap: 14px; }
-      .teachers-sticker { width: 112px; border-width: 4px; }
+      .completion-layout { grid-template-columns: 1fr; gap: 0; }
+      .completion-main { grid-row: 2; padding: 20px; }
+      .teachers-sticker { grid-row: 1; justify-self: center; width: min(100%, 220px); margin-top: 20px; }
+      .completion-success { margin: 20px; }
       footer { flex-direction: column; }
     }
     @media (max-width: 430px) {
-      .completion-layout { grid-template-columns: 1fr; }
-      .teachers-sticker { grid-row: 1; width: 132px; }
+      .teachers-sticker { width: min(100%, 180px); }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
   </style>
@@ -328,19 +330,21 @@
       <p class="tip"><strong>Small Talk tip:</strong> Don't add a new sound. Let the final consonant connect naturally to the vowel that follows. Your recording stays in this page until you close it; download it if you want to keep or share it.</p>
     </section>
     <section class="completion" aria-labelledby="completion-title">
-      <h2 id="completion-title">Complete this exercise</h2>
-      <p class="completion-copy">Enter your details and send your pronunciation feedback report to Small Talk.</p>
       <div class="completion-layout">
-        <form id="completionForm">
-          <div class="completion-fields">
-            <label for="studentName">Your name<input id="studentName" name="student_name" autocomplete="name" required maxlength="100"></label>
-            <label for="studentEmail">Your email<input id="studentEmail" name="student_email" type="email" autocomplete="email" required maxlength="200"></label>
-          </div>
-          <button class="completion-submit" id="completionSubmit" type="submit" disabled>Send completion report</button>
-          <p class="completion-gate" id="completionGate" aria-live="polite">Mark all 8 exercises as practiced to unlock report sending.</p>
-          <p class="completion-status" id="completionStatus" aria-live="polite"></p>
-        </form>
-        <img class="teachers-sticker" src="teachers-sticker.png" alt="Small Talk teachers illustration" width="164" height="164">
+        <div class="completion-main">
+          <h2 id="completion-title">Complete this exercise</h2>
+          <p class="completion-copy">Enter your details and send your pronunciation feedback report to Small Talk.</p>
+          <form id="completionForm">
+            <div class="completion-fields">
+              <label for="studentName">Your name<input id="studentName" name="student_name" autocomplete="name" required maxlength="100"></label>
+              <label for="studentEmail">Your email<input id="studentEmail" name="student_email" type="email" autocomplete="email" required maxlength="200"></label>
+            </div>
+            <button class="completion-submit" id="completionSubmit" type="submit" disabled>Send completion report</button>
+            <p class="completion-gate" id="completionGate" aria-live="polite">Mark all 8 exercises as practiced to unlock report sending.</p>
+            <p class="completion-status" id="completionStatus" aria-live="polite"></p>
+          </form>
+        </div>
+        <img class="teachers-sticker" src="teachers-sticker.png" alt="Small Talk teachers illustration" width="420" height="420">
       </div>
       <div class="completion-success" id="completionSuccess" role="status" hidden><strong>Report sent. Thank you!</strong><br>You can now return to the HeroSpark platform to complete the other exercises.<br><button class="platform-back-button" id="platformBackButton" type="button"><span aria-hidden="true">←</span> Back to the platform</button></div>
     </section>
