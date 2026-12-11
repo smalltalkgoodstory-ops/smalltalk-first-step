@@ -122,20 +122,22 @@
     .tip { margin-top: 20px; padding: 17px 20px; border-left: 4px solid var(--orange); border-radius: 0 14px 14px 0; background: #fff8f3; color: var(--muted); }
     .tip strong { color: var(--wine); }
     .completion { margin-top: 24px; padding: clamp(20px, 4vw, 32px); border: 1px solid #e8d5cb; border-radius: 22px; background: var(--paper); }
-    .completion-heading { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 18px; margin-bottom: 10px; }
-    .completion-heading h2 { margin: 0; }
-    .teachers-sticker { display: block; width: 92px; aspect-ratio: 1; overflow: hidden; border: 3px solid white; border-radius: 50%; background: var(--cream); object-fit: cover; object-position: center 28%; box-shadow: 0 5px 14px #7b254022; transform: rotate(3deg); }
+    .completion h2 { margin-bottom: 8px; }
     .completion-copy { margin: 0 0 18px; color: var(--muted); }
-    .completion-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .completion-layout { display: grid; grid-template-columns: minmax(0, 1fr) 180px; align-items: center; gap: clamp(20px, 5vw, 54px); }
+    .completion-fields { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .completion-fields label { display: grid; gap: 5px; color: var(--wine); font-size: .84rem; font-weight: 750; }
     .completion-fields input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); font: inherit; }
     .completion-submit { min-height: 44px; margin-top: 14px; padding: 9px 17px; border: 0; border-radius: 999px; background: var(--orange); color: white; font: inherit; font-weight: 800; cursor: pointer; }
-    .completion-submit:disabled { cursor: wait; opacity: .6; }
+    .completion-submit:disabled { cursor: not-allowed; opacity: .48; }
+    .completion-gate { margin: 9px 0 0; color: var(--muted); font-size: .82rem; }
+    .completion-gate.ready { color: var(--green); font-weight: 700; }
     .completion-status { min-height: 24px; margin: 11px 0 0; color: var(--muted); }
     .completion-status.success { color: var(--green); font-weight: 700; }
     .completion-status.error { color: #a12634; }
     .completion-success { margin: 14px 0 0; padding: 15px; border-radius: 14px; background: #edf6f0; color: var(--green); }
     .completion-success[hidden] { display: none; }
+    .teachers-sticker { display: block; justify-self: center; width: 164px; aspect-ratio: 1; overflow: hidden; border: 5px solid white; border-radius: 50%; background: var(--cream); object-fit: cover; object-position: center 28%; box-shadow: 0 8px 20px #7b254033; transform: rotate(3deg); }
     .platform-back-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border: 1px solid #b7d2c1; border-radius: 999px; background: white; color: var(--green); font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
     .platform-back-button:hover { border-color: var(--green); background: #f7fcf8; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 30px; color: var(--muted); font-size: .82rem; }
@@ -149,8 +151,13 @@
       .toolbar { align-items: stretch; }
       .voice-control { width: 100%; }
       .cards { grid-template-columns: 1fr; }
-      .completion-fields { grid-template-columns: 1fr; }
+      .completion-layout { grid-template-columns: minmax(0, 1fr) 112px; gap: 14px; }
+      .teachers-sticker { width: 112px; border-width: 4px; }
       footer { flex-direction: column; }
+    }
+    @media (max-width: 430px) {
+      .completion-layout { grid-template-columns: 1fr; }
+      .teachers-sticker { grid-row: 1; width: 132px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
   </style>
@@ -321,19 +328,20 @@
       <p class="tip"><strong>Small Talk tip:</strong> Don't add a new sound. Let the final consonant connect naturally to the vowel that follows. Your recording stays in this page until you close it; download it if you want to keep or share it.</p>
     </section>
     <section class="completion" aria-labelledby="completion-title">
-      <div class="completion-heading">
-        <h2 id="completion-title">Complete this exercise</h2>
-        <img class="teachers-sticker" src="teachers-sticker.png" alt="Small Talk teachers illustration" width="92" height="92">
-      </div>
+      <h2 id="completion-title">Complete this exercise</h2>
       <p class="completion-copy">Enter your details and send your pronunciation feedback report to Small Talk.</p>
-      <form id="completionForm">
-        <div class="completion-fields">
-          <label for="studentName">Your name<input id="studentName" name="student_name" autocomplete="name" required maxlength="100"></label>
-          <label for="studentEmail">Your email<input id="studentEmail" name="student_email" type="email" autocomplete="email" required maxlength="200"></label>
-        </div>
-        <button class="completion-submit" id="completionSubmit" type="submit">Send completion report</button>
-        <p class="completion-status" id="completionStatus" aria-live="polite"></p>
-      </form>
+      <div class="completion-layout">
+        <form id="completionForm">
+          <div class="completion-fields">
+            <label for="studentName">Your name<input id="studentName" name="student_name" autocomplete="name" required maxlength="100"></label>
+            <label for="studentEmail">Your email<input id="studentEmail" name="student_email" type="email" autocomplete="email" required maxlength="200"></label>
+          </div>
+          <button class="completion-submit" id="completionSubmit" type="submit" disabled>Send completion report</button>
+          <p class="completion-gate" id="completionGate" aria-live="polite">Mark all 8 exercises as practiced to unlock report sending.</p>
+          <p class="completion-status" id="completionStatus" aria-live="polite"></p>
+        </form>
+        <img class="teachers-sticker" src="teachers-sticker.png" alt="Small Talk teachers illustration" width="164" height="164">
+      </div>
       <div class="completion-success" id="completionSuccess" role="status" hidden><strong>Report sent. Thank you!</strong><br>You can now return to the HeroSpark platform to complete the other exercises.<br><button class="platform-back-button" id="platformBackButton" type="button"><span aria-hidden="true">←</span> Back to the platform</button></div>
     </section>
     <footer><span>Small Talk · From “hello” to a good talk</span><span>Keep talking. You’re doing great.</span></footer>
@@ -354,6 +362,7 @@
       const REPORT_EMAILJS_TEMPLATE_ID = 'template_7cryc6w';
       const completionForm = document.getElementById('completionForm');
       const completionSubmit = document.getElementById('completionSubmit');
+      const completionGate = document.getElementById('completionGate');
       const completionStatus = document.getElementById('completionStatus');
       const completionSuccess = document.getElementById('completionSuccess');
       document.getElementById('platformBackButton').addEventListener('click', () => {
@@ -362,6 +371,12 @@
       });
       completionForm.addEventListener('submit', async event => {
         event.preventDefault();
+        const allPracticed = [...document.querySelectorAll('.done-button')].every(button => button.getAttribute('aria-pressed') === 'true');
+        if (!allPracticed) {
+          completionStatus.className = 'completion-status error';
+          completionStatus.textContent = 'Mark all 8 exercises as practiced before sending your report.';
+          return;
+        }
         const name = document.getElementById('studentName').value.trim();
         const email = document.getElementById('studentEmail').value.trim();
         if (!REPORT_EMAILJS_PUBLIC_KEY || !REPORT_EMAILJS_SERVICE_ID || !REPORT_EMAILJS_TEMPLATE_ID) {
@@ -507,6 +522,12 @@
         progressPercent.textContent = percent + '%';
         progressFill.style.width = percent + '%';
         progressBar.setAttribute('aria-valuenow', String(count));
+        const ready = count === doneButtons.length;
+        completionSubmit.disabled = !ready;
+        completionGate.classList.toggle('ready', ready);
+        completionGate.textContent = ready
+          ? 'All 8 exercises are marked as practiced. You can send your report.'
+          : `Mark all 8 exercises as practiced to unlock report sending (${doneButtons.length - count} remaining).`;
       }
       doneButtons.forEach(button => button.addEventListener('click', () => {
         const done = button.getAttribute('aria-pressed') !== 'true';
@@ -515,6 +536,7 @@
         button.lastElementChild.textContent = done ? 'Practiced' : 'Mark as practiced';
         updateProgress();
       }));
+      updateProgress();
 
       let activeRecording = null;
       let scorerPromise = null;
