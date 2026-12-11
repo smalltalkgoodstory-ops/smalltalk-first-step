@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffefe5">
+  <title>First Step · Consonant to Vowel | Small Talk</title>
+  <style>
+    @font-face { font-family: "Mali"; src: url("Mali-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-SemiBold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+    :root {
+      color-scheme: light;
+      --wine: #7b2540;
+      --orange: #fc4d16;
+      --sky: #b7d9ff;
+      --cream: #ffefe5;
+      --paper: #fffaf7;
+      --ink: #30252a;
+      --muted: #70646a;
+      --line: #eadbd4;
+      --green: #286449;
+      font-family: "Mali", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.55;
+    }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #2469a0;
+      outline-offset: 3px;
+    }
+    .page { width: min(100% - 32px, 1000px); margin: 0 auto; padding: 22px 0 52px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .wordmark { display: flex; flex: 0 0 auto; align-items: center; }
+    .wordmark img { display: block; width: 118px; height: auto; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .edition { color: var(--muted); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .quiet-button, .audio-button, .done-button {
+      border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--wine);
+      padding: 9px 15px; font-weight: 700; cursor: pointer;
+    }
+    .quiet-button:hover, .audio-button:hover, .done-button:hover { border-color: var(--wine); }
+    .hero {
+      position: relative; overflow: hidden; border-radius: 28px; padding: clamp(26px, 5vw, 54px);
+      background: var(--wine); color: white; box-shadow: 0 16px 38px #7b254022;
+    }
+    .hero::after { content: ""; position: absolute; width: 220px; height: 220px; right: -45px; top: -82px; border-radius: 50%; background: #b7d9ff22; }
+    .eyebrow { margin: 0 0 12px; color: var(--sky); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 700px; margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.045em; }
+    .hero-copy { max-width: 660px; margin: 16px 0 0; color: #fff4ef; font-size: 1.08rem; }
+    .hero-copy strong { color: white; }
+    .step-chip { display: inline-flex; margin-top: 24px; padding: 8px 13px; align-items: center; gap: 9px; border-radius: 999px; background: #ffffff18; font-size: .9rem; font-weight: 750; }
+    .step-chip b { color: var(--sky); }
+    .lesson-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, .7fr); gap: 18px; margin: 22px 0; }
+    .panel { border: 1px solid #e8d5cb; border-radius: 22px; padding: 22px; background: var(--paper); }
+    h2 { margin: 0 0 10px; color: var(--wine); font-size: 1.22rem; line-height: 1.25; }
+    .panel p { margin: 0; }
+    .translation { display: none; margin-top: 11px !important; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); }
+    .translation.visible { display: block; }
+    .translation-label { display: inline-block; margin-right: 5px; color: var(--wine); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .sound-note { background: var(--sky); border-color: #a2c9f4; }
+    .sound-note p { font-size: .94rem; }
+    .sound-note .translation { border-color: #94bde9; color: #334a60; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin: 30px 0 16px; }
+    .toolbar h2 { margin: 0; font-size: 1.55rem; }
+    .toolbar-copy { margin: 4px 0 0; color: var(--muted); }
+    .voice-control { display: grid; gap: 5px; min-width: min(100%, 240px); }
+    .voice-control label { color: var(--muted); font-size: .78rem; font-weight: 750; }
+    select { min-height: 42px; padding: 8px 36px 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+    .voice-status { min-height: 20px; margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
+    .voice-status.warning { color: #8a3b12; }
+    .evaluation-note { margin: 0 0 18px; padding: 14px 17px; border: 1px solid #c8ddef; border-radius: 15px; background: #f2f8fc; color: #425464; font-size: .88rem; }
+    .evaluation-note strong { color: var(--wine); }
+    .progress-wrap { margin: 14px 0 20px; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: var(--muted); font-size: .86rem; }
+    .progress-track { height: 9px; overflow: hidden; border-radius: 99px; background: #eadbd4; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--orange); transition: width .2s ease; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .card { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); transition: border-color .2s, transform .2s; }
+    .card:hover { transform: translateY(-2px); border-color: #d4b4a7; }
+    .number { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--cream); color: var(--wine); font-weight: 850; }
+    .card h3 { margin: 0; color: var(--wine); font-size: 1.22rem; line-height: 1.25; }
+    .connected { margin: 4px 0 0; color: var(--muted); font-size: .87rem; }
+    .connected span { color: var(--orange); font-weight: 800; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .audio-button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; font-size: .84rem; }
+    .audio-button.primary { border-color: var(--orange); background: var(--orange); color: white; }
+    .audio-button.primary:hover { background: #df3c0b; }
+    .audio-button .button-detail { display: block; margin-top: -3px; font-size: .7rem; font-weight: 500; opacity: .86; }
+    .audio-button:disabled { cursor: not-allowed; opacity: .55; }
+    .recording-tools { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .recording-label { margin: 0 0 8px; color: var(--wine); font-size: .82rem; font-weight: 800; }
+    .recording-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .record-button, .stop-button, .download-recording {
+      min-height: 38px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: white; color: var(--wine); font-size: .82rem; font-weight: 750; text-decoration: none; cursor: pointer;
+    }
+    .record-button { border-color: #b34550; color: #a12634; }
+    .record-button.is-recording { background: #a12634; color: white; animation: pulse 1.2s ease-in-out infinite; }
+    .stop-button { background: var(--wine); color: white; }
+    .record-button:disabled, .stop-button:disabled { cursor: not-allowed; opacity: .45; }
+    .recording-status { min-height: 18px; margin: 7px 0 0; color: var(--muted); font-size: .76rem; }
+    .recording-status.error { color: #a12634; }
+    .student-audio { display: block; width: 100%; height: 38px; margin-top: 9px; }
+    .student-audio[hidden], .download-recording[hidden] { display: none; }
+    .score-button { min-height: 38px; padding: 7px 12px; border: 0; border-radius: 999px; background: var(--orange); color: white; font-size: .82rem; font-weight: 750; cursor: pointer; }
+    .score-button:disabled { cursor: wait; opacity: .55; }
+    .score-button[hidden], .score-result[hidden] { display: none; }
+    .score-result { margin-top: 9px; padding: 11px 13px; border-radius: 12px; background: #f1f6fa; color: #334a60; font-size: .82rem; }
+    .score-result strong { color: var(--wine); }
+    .score-result p { margin: 4px 0 0; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 5px #a1263424; } }
+    .done-button { display: inline-flex; align-items: center; gap: 7px; margin-top: 11px; padding: 6px 0; border: 0; background: transparent; color: var(--muted); font-size: .82rem; }
+    .done-button[aria-pressed="true"] { color: var(--green); }
+    .done-icon { display: grid; width: 19px; height: 19px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; font-size: .75rem; }
+    .tip { margin-top: 20px; padding: 17px 20px; border-left: 4px solid var(--orange); border-radius: 0 14px 14px 0; background: #fff8f3; color: var(--muted); }
+    .tip strong { color: var(--wine); }
+    footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 30px; color: var(--muted); font-size: .82rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 680px) {
+      .page { width: min(100% - 22px, 1000px); padding-top: 14px; }
+      .topbar { align-items: flex-start; }
+      .edition { display: none; }
+      .hero { border-radius: 22px; }
+      .lesson-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; }
+      .voice-control { width: 100%; }
+      .cards { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="wordmark"><img src="smalltalk-logo.png" alt="Small Talk"></div>
+      <div class="top-actions">
+        <span class="edition">Season 01 · Speaking practice</span>
+        <button class="quiet-button" id="translateAll" type="button" aria-pressed="false">Traduzir instruções</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">Linking sounds · Drill 01</p>
+      <h1 id="title">Let the sounds flow.</h1>
+      <p class="hero-copy">When one word ends in a <strong>consonant sound</strong> and the next begins with a <strong>vowel sound</strong>, connect them smoothly. The final consonant can sound like it belongs to the next word.</p>
+      <div class="step-chip"><b>First Step</b><span>Consonant → Vowel (C + V)</span></div>
+    </section>
+
+    <section class="lesson-grid" aria-label="Instructions">
+      <div class="panel">
+        <h2>Listen and say each pair</h2>
+        <p>First, say it slowly. Then say it again, smoothly, as if the final consonant were the beginning of the next word.</p>
+        <p class="translation" data-translation><span class="translation-label">Em português</span>Primeiro, fale cada par devagar. Depois, repita de forma conectada, como se a consoante final começasse a palavra seguinte.</p>
+      </div>
+      <aside class="panel sound-note">
+        <h2>What to listen for</h2>
+        <p>The written words stay the same. Only the sounds connect across the word boundary.</p>
+        <p class="translation" data-translation><span class="translation-label">Em português</span>A escrita das palavras não muda. O que se conecta são os sons entre uma palavra e outra.</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="practice-title">
+      <div class="toolbar">
+        <div>
+          <h2 id="practice-title">Your turn</h2>
+          <p class="toolbar-copy">Listen, repeat, and mark each pair when you have practiced it.</p>
+        </div>
+        <div class="voice-control">
+          <label for="accent">Choose an English accent</label>
+          <select id="accent">
+            <option value="en-US">American English</option>
+            <option value="en-GB">British English</option>
+            <option value="en-AU">Australian English</option>
+          </select>
+          <p class="voice-status" id="voiceStatus" aria-live="polite">Checking the English voices available on this device…</p>
+        </div>
+      </div>
+
+      <aside class="evaluation-note" aria-label="Automatic feedback information">
+        <strong>Optional pronunciation feedback:</strong> your recording is analyzed on this device. The estimate checks the sounds in the phrase; it does not directly grade how naturally the words connect. Use it as practice guidance, not a pass-or-fail score.
+        <p class="translation" data-translation><span class="translation-label">Em português</span>O feedback é opcional e analisa sua gravação neste dispositivo. A estimativa verifica os sons da frase, mas não avalia diretamente se as palavras foram conectadas com naturalidade. Use como orientação de prática, não como nota de aprovação.</p>
+      </aside>
+
+      <div class="progress-wrap" aria-label="Practice progress">
+        <div class="progress-meta"><span id="progressText">0 of 8 practiced</span><span id="progressPercent">0%</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Pairs practiced" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="cards" id="cards">
+        <article class="card" data-id="pick-up" data-speech="Pick up">
+          <div class="number">01</div><div>
+            <h3>Pick up</h3><p class="connected">Listen for: <span>pick‿up</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to Pick up with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to Pick up smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="far-away" data-speech="Far away">
+          <div class="number">02</div><div>
+            <h3>Far away</h3><p class="connected">Listen for: <span>far‿away</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to Far away with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to Far away smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="an-apple" data-speech="An apple">
+          <div class="number">03</div><div>
+            <h3>An apple</h3><p class="connected">Listen for: <span>an‿apple</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to An apple with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to An apple smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="turn-on" data-speech="Turn on">
+          <div class="number">04</div><div>
+            <h3>Turn on</h3><p class="connected">Listen for: <span>tur‿non</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to Turn on with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to Turn on smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="check-in" data-speech="Check in">
+          <div class="number">05</div><div>
+            <h3>Check in</h3><p class="connected">Listen for: <span>che‿kin</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to Check in with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to Check in smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="hold-on" data-speech="Hold on">
+          <div class="number">06</div><div>
+            <h3>Hold on</h3><p class="connected">Listen for: <span>hol‿don</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to Hold on with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to Hold on smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="turn-it" data-speech="Turn it">
+          <div class="number">07</div><div>
+            <h3>Turn it</h3><p class="connected">Listen for: <span>tur‿nit</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to Turn it with a pause between the words">▶ <span>Step by step<span class="button-detail">with a pause</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to Turn it smoothly, with no pause between the words">▶ <span>Smooth<span class="button-detail">no pause</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+        <article class="card" data-id="bit-of-egg" data-speech="A bit of egg">
+          <div class="number">08</div><div>
+            <h3>A bit of egg</h3><p class="connected">Listen for: <span>bit‿of‿egg</span></p>
+            <div class="card-actions"><button class="audio-button" type="button" data-mode="slow" aria-label="Listen to A bit of egg with pauses between the words">▶ <span>Step by step<span class="button-detail">with pauses</span></span></button><button class="audio-button primary" type="button" data-mode="connected" aria-label="Listen to A bit of egg smoothly, with no pauses between the words">▶ <span>Smooth<span class="button-detail">no pauses</span></span></button></div>
+            <div class="recording-tools" data-recording-tools>
+              <p class="recording-label">Record your voice <span style="font-weight:500;color:var(--muted)">· grave e ouça sua fala</span></p>
+              <div class="recording-controls"><button class="record-button" type="button" data-record>● Record</button><button class="stop-button" type="button" data-stop disabled>■ Stop</button><a class="download-recording" data-download hidden>Download recording</a><button class="score-button" type="button" data-score hidden>Check pronunciation</button></div>
+              <p class="recording-status" data-recording-status aria-live="polite">Tap Record, say the pair, then listen to yourself.</p><audio class="student-audio" data-student-audio controls hidden></audio>
+              <div class="score-result" data-score-result aria-live="polite" hidden></div>
+            </div>
+            <button class="done-button" type="button" aria-pressed="false"><span class="done-icon" aria-hidden="true"></span><span>Mark as practiced</span></button>
+          </div>
+        </article>
+      </div>
+      <p class="tip"><strong>Small Talk tip:</strong> Don't add a new sound. Let the final consonant connect naturally to the vowel that follows. Your recording stays in this page until you close it; download it if you want to keep or share it.</p>
+    </section>
+    <footer><span>Small Talk · From “hello” to a good talk</span><span>Keep talking. You’re doing great.</span></footer>
+  </main>
+  <script>
+    window.pronunciadaReady = new Promise(resolve => {
+      window.Module = {locateFile: path => path, onRuntimeInitialized: resolve};
+    });
+  </script>
+  <script src="pronunciada.js"></script>
+  <script src="pronunciada-wasm-main.js"></script>
+  <script>
+    (() => {
+      const accent = document.getElementById('accent');
+      const status = document.getElementById('voiceStatus');
+      const synth = window.speechSynthesis;
+      let voices = [];
+      const available = new Set();
+
+      function refreshVoices() {
+        voices = synth ? synth.getVoices() : [];
+        available.clear();
+        voices.forEach(voice => available.add(voice.lang.toLowerCase()));
+        updateVoiceStatus();
+      }
+      function updateVoiceStatus() {
+        if (!synth) {
+          status.textContent = 'Audio playback is not supported in this browser.';
+          status.classList.add('warning');
+          document.querySelectorAll('.audio-button').forEach(button => button.disabled = true);
+          return;
+        }
+        if (!voices.length) {
+          status.textContent = 'No device voice is available yet. Try another browser or enable an English voice in device settings.';
+          status.classList.add('warning');
+          return;
+        }
+        const requested = accent.value.toLowerCase();
+        const exact = voices.some(voice => voice.lang.toLowerCase() === requested);
+        const anyEnglish = voices.some(voice => voice.lang.toLowerCase().startsWith('en'));
+        if (exact) {
+          status.textContent = 'Using an installed ' + accent.options[accent.selectedIndex].text + ' voice.';
+          status.classList.remove('warning');
+        } else if (anyEnglish) {
+          status.textContent = 'That accent is not installed here; playback will use an available English voice.';
+          status.classList.add('warning');
+        } else {
+          status.textContent = 'No English voice is installed; playback may use the device default voice.';
+          status.classList.add('warning');
+        }
+      }
+      function chooseVoice(locale) {
+        const exact = voices.filter(voice => voice.lang.toLowerCase() === locale.toLowerCase());
+        if (exact.length) return exact.find(voice => !voice.default) || exact[0];
+        const language = locale.slice(0, 2).toLowerCase();
+        return voices.find(voice => voice.lang.toLowerCase().startsWith(language)) || voices.find(voice => voice.lang.toLowerCase().startsWith('en')) || voices.find(voice => voice.default) || null;
+      }
+      accent.addEventListener('change', updateVoiceStatus);
+      document.querySelectorAll('.audio-button').forEach(button => {
+        button.addEventListener('click', () => {
+          if (!synth) return;
+          const card = button.closest('.card');
+          synth.cancel();
+          const mode = button.dataset.mode;
+          const phrase = card.dataset.speech;
+          const voice = chooseVoice(accent.value);
+          const speak = (text, rate, onend) => {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = accent.value;
+            utterance.rate = rate;
+            if (voice) utterance.voice = voice;
+            if (onend) utterance.onend = onend;
+            synth.speak(utterance);
+          };
+          if (mode === 'slow') {
+            // Separate utterances create a clear pause between each word.
+            const words = phrase.split(/\s+/);
+            let index = 0;
+            const sayNextWord = () => {
+              if (index >= words.length) return;
+              const word = words[index++];
+              speak(word, 0.82, index < words.length ? () => window.setTimeout(sayNextWord, 550) : undefined);
+            };
+            sayNextWord();
+          } else {
+            // One utterance lets the voice produce the phrase continuously.
+            speak(phrase, 1.02);
+          }
+        });
+      });
+
+      const translateButton = document.getElementById('translateAll');
+      const translations = document.querySelectorAll('[data-translation]');
+      translateButton.addEventListener('click', () => {
+        const show = translateButton.getAttribute('aria-pressed') !== 'true';
+        translateButton.setAttribute('aria-pressed', String(show));
+        translateButton.textContent = show ? 'Hide translation' : 'Traduzir instruções';
+        translations.forEach(item => item.classList.toggle('visible', show));
+      });
+
+      const doneButtons = document.querySelectorAll('.done-button');
+      const progressText = document.getElementById('progressText');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressFill = document.getElementById('progressFill');
+      const progressBar = document.querySelector('[role="progressbar"]');
+      function updateProgress() {
+        const count = [...doneButtons].filter(button => button.getAttribute('aria-pressed') === 'true').length;
+        const percent = Math.round(count / doneButtons.length * 100);
+        progressText.textContent = count + ' of ' + doneButtons.length + ' practiced';
+        progressPercent.textContent = percent + '%';
+        progressFill.style.width = percent + '%';
+        progressBar.setAttribute('aria-valuenow', String(count));
+      }
+      doneButtons.forEach(button => button.addEventListener('click', () => {
+        const done = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(done));
+        button.querySelector('.done-icon').textContent = done ? '✓' : '';
+        button.lastElementChild.textContent = done ? 'Practiced' : 'Mark as practiced';
+        updateProgress();
+      }));
+
+      let activeRecording = null;
+      let scorerPromise = null;
+      const phoneTargets = {
+        'pick-up': [['p', 'ɪ', 'k'], ['ʌ', 'p']],
+        'far-away': [['f', 'ɑ', 'ɹ'], ['ə'], ['w', 'eɪ']],
+        'an-apple': [['ə', 'n'], ['æ', 'p', 'ə', 'l']],
+        'turn-on': [['t', 'ɜ˞', 'n'], ['ɑ', 'n']],
+        'check-in': [['tʃ', 'ɛ', 'k'], ['ɪ', 'n']],
+        'hold-on': [['h', 'oʊ', 'l', 'd'], ['ɑ', 'n']],
+        'turn-it': [['t', 'ɜ˞', 'n'], ['ɪ', 't']],
+        'bit-of-egg': [['ə'], ['b', 'ɪ', 't'], ['ə', 'v'], ['ɛ', 'ɡ']]
+      };
+      const vowelPhones = new Set(['i', 'ɪ', 'e', 'ɛ', 'æ', 'ɑ', 'ɒ', 'ɔ', 'o', 'ʊ', 'u', 'ʌ', 'ə', 'ɝ', 'ɚ', 'ɜ˞', 'eɪ', 'oʊ', 'aɪ', 'aʊ', 'ɔɪ']);
+      function makeTarget(card) {
+        const text = card.dataset.speech;
+        let cursor = 0;
+        const words = text.split(/\s+/).map((word, i) => {
+          const start = text.indexOf(word, cursor);
+          cursor = start + word.length;
+          const phones = phoneTargets[card.dataset.id][i];
+          return {text: word, char_span: [start, cursor], syllables: [{text: '', stress: 0, tone: null, tone_lexical: null, tone_alts: [], phones: phones.map(ipa => ({ipa, nucleus: vowelPhones.has(ipa), alts: [], tense: null, length: null}))}], alternatives: [], uncertain: false, oov: false};
+        });
+        return {format: 'pronunciada-target', version: 1, lang: 'en', text, warnings: [], words};
+      }
+      function loadScorer() {
+        if (!scorerPromise) scorerPromise = (async () => {
+          const modelParts = await Promise.all(['model-part-1.bin', 'model-part-2.bin', 'model-part-3.bin'].map(async name => {
+            const response = await fetch(name);
+            if (!response.ok) throw new Error('Could not load pronunciation model part: ' + name);
+            return new Uint8Array(await response.arrayBuffer());
+          }));
+          const model = new Uint8Array(modelParts.reduce((total, part) => total + part.length, 0));
+          let modelOffset = 0;
+          for (const part of modelParts) { model.set(part, modelOffset); modelOffset += part.length; }
+          const bundleResponse = await fetch('pronunciada-en.bin');
+          if (!bundleResponse.ok) throw new Error('Could not load the English pronunciation data.');
+          const bundle = new Uint8Array(await bundleResponse.arrayBuffer());
+          await window.pronunciadaReady;
+          return createPronunciationScorer(window.Module, model, bundle);
+        })().catch(error => { scorerPromise = null; throw error; });
+        return scorerPromise;
+      }
+      async function decodeForScoring(blob) {
+        const context = new AudioContext();
+        try {
+          const audio = await context.decodeAudioData(await blob.arrayBuffer());
+          const offline = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+          const source = offline.createBufferSource();
+          source.buffer = audio;
+          source.connect(offline.destination);
+          source.start();
+          return (await offline.startRendering()).getChannelData(0).slice();
+        } finally { await context.close(); }
+      }
+      function showRecordingError(card, message) {
+        const status = card.querySelector('[data-recording-status]');
+        status.textContent = message;
+        status.classList.add('error');
+      }
+      document.querySelectorAll('[data-recording-tools]').forEach((tools, cardIndex) => {
+        const card = tools.closest('.card');
+        const recordButton = tools.querySelector('[data-record]');
+        const stopButton = tools.querySelector('[data-stop]');
+        const status = tools.querySelector('[data-recording-status]');
+        const player = tools.querySelector('[data-student-audio]');
+        const download = tools.querySelector('[data-download]');
+        const scoreButton = tools.querySelector('[data-score]');
+        const scoreResult = tools.querySelector('[data-score-result]');
+        let recorder;
+        let stream;
+        let chunks = [];
+        let recordingUrl;
+        let recordingBlob;
+
+        recordButton.addEventListener('click', async () => {
+          if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+            showRecordingError(card, 'Recording is not supported here. Open this activity in a current browser.');
+            return;
+          }
+          if (activeRecording && activeRecording !== recorder && activeRecording.state === 'recording') {
+            activeRecording.stop();
+          }
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const preferredMime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus'].find(type => MediaRecorder.isTypeSupported(type));
+            recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+            chunks = [];
+            if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+            recordingUrl = null;
+            player.hidden = true;
+            player.removeAttribute('src');
+            download.hidden = true;
+            scoreButton.hidden = true;
+            scoreResult.hidden = true;
+            recordingBlob = null;
+            status.classList.remove('error');
+            status.textContent = 'Recording… say the pair, then press Stop.';
+            recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
+            recorder.addEventListener('stop', () => {
+              recordingBlob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+              if (recordingBlob.size) {
+                recordingUrl = URL.createObjectURL(recordingBlob);
+                player.src = recordingUrl;
+                player.hidden = false;
+                download.href = recordingUrl;
+                download.download = 'small-talk-linking-sounds-' + String(cardIndex + 1).padStart(2, '0') + '.' + (recordingBlob.type.includes('ogg') ? 'ogg' : 'webm');
+                download.hidden = false;
+                status.textContent = 'Recording ready. Play it back or download it.';
+                scoreButton.hidden = false;
+              } else status.textContent = 'No audio was captured. Please try again.';
+              stream?.getTracks().forEach(track => track.stop());
+              stream = null;
+              recordButton.disabled = false;
+              recordButton.classList.remove('is-recording');
+              stopButton.disabled = true;
+              if (activeRecording === recorder) activeRecording = null;
+            });
+            recorder.start();
+            activeRecording = recorder;
+            recordButton.disabled = true;
+            recordButton.classList.add('is-recording');
+            stopButton.disabled = false;
+          } catch (error) {
+            const message = error?.name === 'NotAllowedError'
+              ? 'Microphone access was denied. Allow microphone access in your browser settings and try again.'
+              : 'Could not start the microphone. Check that it is connected and try again.';
+            showRecordingError(card, message);
+            stream?.getTracks().forEach(track => track.stop());
+            stream = null;
+          }
+        });
+        stopButton.addEventListener('click', () => {
+          if (recorder?.state === 'recording') recorder.stop();
+        });
+        scoreButton.addEventListener('click', async () => {
+          if (!recordingBlob) return;
+          scoreButton.disabled = true;
+          scoreResult.hidden = false;
+          scoreResult.textContent = 'Loading the on-device pronunciation model and analyzing your recording. The first model load is about 60 MB…';
+          try {
+            const scorer = await loadScorer();
+            const samples = await decodeForScoring(recordingBlob);
+            const result = scorer.score(samples, 16000, makeTarget(card), 0.5);
+            if (result.error) throw new Error(result.error);
+            const pct = value => Math.round(100 * value);
+            const sentenceScore = Number.isFinite(result.prob) ? pct(result.prob) : null;
+            const phoneResults = (result.words || []).flatMap(word => word.phones || []).filter(phone => Number.isFinite(phone.prob));
+            const lowerPhones = phoneResults.filter(phone => phone.prob < 0.5).map(phone => phone.ipa);
+            const hint = lowerPhones.length
+              ? 'Try the phrase again, listening for these sounds: ' + [...new Set(lowerPhones)].slice(0, 4).join(', ') + '.'
+              : phoneResults.length ? 'The model heard a close match to the expected phrase sounds.' : 'The model could not provide sound-by-sound feedback for this recording.';
+            scoreResult.innerHTML = '<strong>Estimated sound match' + (sentenceScore === null ? '' : ': ' + sentenceScore + '%') + '</strong><p>' + hint + ' This is practice guidance, not a pass-or-fail result, and it does not directly measure how naturally the words connect.</p>';
+          } catch (error) {
+            scoreResult.textContent = 'The pronunciation check could not run: ' + (error?.message || 'unknown error') + ' Serve this page and its Pronunciada folder together over HTTPS or localhost, then try again.';
+          } finally { scoreButton.disabled = false; }
+        });
+      });
+
+      if (synth) {
+        refreshVoices();
+        synth.addEventListener('voiceschanged', refreshVoices);
+      } else updateVoiceStatus();
+    })();
+  </script>
+</body>
+</html>

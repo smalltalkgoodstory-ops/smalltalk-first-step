@@ -1,0 +1,33 @@
+Pronunciada — arquivos usados pelo exercício Small Talk
+
+O exercício carrega estes arquivos localmente para avaliar a gravação no navegador:
+- pronunciada-wasm-main.js / .wasm: mecanismo WebAssembly
+- pronunciada.js: interface JavaScript
+- models/model.onnx: modelo acústico ZIPA, reduzido/quantizado pelo projeto Pronunciada
+- models/pronunciada-en.bin: dados de pronúncia em inglês
+
+Identidade visual da página:
+- ../assets/smalltalk-logo.png: logotipo horizontal vinho e laranja, exportado do PIV
+- ../assets/fonts/: fonte Mali (OFL.txt contém a licença)
+
+Para abrir o exercício, sirva a pasta Plataforma/Exercícios por HTTPS ou localhost e mantenha
+a pasta Pronunciada ao lado do HTML. Abrir o HTML diretamente como file:// não permite carregar
+o modelo. O navegador pode baixar aproximadamente 60 MB na primeira avaliação; depois os arquivos
+podem ficar no cache do navegador.
+
+PRIVACIDADE E LIMITES
+O código do exercício não envia a gravação a um servidor: o áudio é processado no dispositivo.
+A avaliação retorna uma estimativa de correspondência dos sons da frase. Ela não mede diretamente
+se o linking ficou natural e não deve ser apresentada como nota definitiva ou prova de fluência.
+Os alvos fonéticos deste protótipo foram escritos manualmente e precisam de revisão pedagógica e
+validação com falantes antes de uso avaliativo em produção.
+
+CRÉDITOS E LICENÇAS
+Pronunciada: https://github.com/moglearn/pronunciada (código Apache-2.0).
+Modelo acústico ZIPA, de Zhu et al.: CC BY 4.0; arquivo fornecido pela Pronunciada em versão
+quantizada/reduzida. Atribuição: Zhu et al., “ZIPA: A family of efficient models for multilingual
+phone recognition”, https://github.com/lingjzhu/zipa.
+Os dados lexicais em inglês incluem CMUdict (licença BSD-2-Clause-style; Carnegie Mellon University).
+
+Auditoria de licenças da Pronunciada:
+https://github.com/moglearn/pronunciada/blob/main/docs/LICENSING.md
