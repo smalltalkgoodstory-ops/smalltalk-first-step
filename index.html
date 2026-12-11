@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#ffefe5">
   <title>First Step · Consonant to Vowel | Small Talk</title>
   <style>
-    @font-face { font-family: "Mali"; src: url("Mali-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
-    @font-face { font-family: "Mali"; src: url("Mali-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
-    @font-face { font-family: "Mali"; src: url("Mali-SemiBold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
-    @font-face { font-family: "Mali"; src: url("Mali-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-SemiBold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
     :root {
       color-scheme: light;
       --wine: #7b2540;
@@ -138,7 +138,7 @@
     .completion-status.error { color: #a12634; }
     .completion-success { margin: 24px; padding: 15px; border-radius: 14px; background: #edf6f0; color: var(--green); }
     .completion-success[hidden] { display: none; }
-    .teachers-sticker { display: block; width: 100%; min-width: 0; aspect-ratio: 1; align-self: stretch; background: var(--cream); object-fit: cover; object-position: center 28%; }
+    .teachers-sticker { display: block; width: 100%; min-width: 0; aspect-ratio: 1; align-self: stretch; background: var(--cream); object-fit: contain; object-position: center bottom; background: transparent; }
     .platform-back-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border: 1px solid #b7d2c1; border-radius: 999px; background: white; color: var(--green); font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
     .platform-back-button:hover { border-color: var(--green); background: #f7fcf8; }
     footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 30px; color: var(--muted); font-size: .82rem; }
@@ -167,7 +167,7 @@
 <body>
   <main class="page">
     <header class="topbar">
-      <div class="wordmark"><img src="smalltalk-logo.png" alt="Small Talk"></div>
+      <div class="wordmark"><img src="assets/smalltalk-logo.png" alt="Small Talk"></div>
       <div class="top-actions">
         <span class="edition">Season 01 · Speaking practice</span>
         <button class="quiet-button" id="translateAll" type="button" aria-pressed="false">Traduzir instruções</button>
@@ -352,11 +352,11 @@
   </main>
   <script>
     window.pronunciadaReady = new Promise(resolve => {
-      window.Module = {locateFile: path => path, onRuntimeInitialized: resolve};
+      window.Module = {locateFile: path => 'Pronunciada/' + path, onRuntimeInitialized: resolve};
     });
   </script>
-  <script src="pronunciada.js"></script>
-  <script src="pronunciada-wasm-main.js"></script>
+  <script src="Pronunciada/pronunciada.js"></script>
+  <script src="Pronunciada/pronunciada-wasm-main.js"></script>
   <script>
     (() => {
       // Fill these values after creating the fixed-recipient report template in EmailJS.
@@ -568,16 +568,10 @@
       }
       function loadScorer() {
         if (!scorerPromise) scorerPromise = (async () => {
-          const modelParts = await Promise.all(Array.from({length: 7}, async (_, i) => {
-            const name = 'model-part-' + (i + 1) + '.bin';
-            const response = await fetch(name);
-            if (!response.ok) throw new Error('Could not load pronunciation model part: ' + name);
-            return new Uint8Array(await response.arrayBuffer());
-          }));
-          const model = new Uint8Array(modelParts.reduce((total, part) => total + part.length, 0));
-          let modelOffset = 0;
-          for (const part of modelParts) { model.set(part, modelOffset); modelOffset += part.length; }
-          const bundleResponse = await fetch('pronunciada-en.bin');
+          const response = await fetch('Pronunciada/models/model.onnx');
+          if (!response.ok) throw new Error('Could not load the pronunciation model.');
+          const model = new Uint8Array(await response.arrayBuffer());
+          const bundleResponse = await fetch('Pronunciada/models/pronunciada-en.bin');
           if (!bundleResponse.ok) throw new Error('Could not load the English pronunciation data.');
           const bundle = new Uint8Array(await bundleResponse.arrayBuffer());
           await window.pronunciadaReady;
