@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#ffefe5">
   <title>First Step · Consonant to Vowel | Small Talk</title>
   <style>
-    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
-    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
-    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-SemiBold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
-    @font-face { font-family: "Mali"; src: url("assets/fonts/Mali-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-SemiBold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Mali"; src: url("Mali-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
     :root {
       color-scheme: light;
       --wine: #7b2540;
@@ -169,7 +169,7 @@
 <body>
   <main class="page">
     <header class="topbar">
-      <div class="wordmark"><img src="assets/smalltalk-logo.png" alt="Small Talk"></div>
+      <div class="wordmark"><img src="smalltalk-logo.png" alt="Small Talk"></div>
       <div class="top-actions">
         <span class="edition">Season 01 · Speaking practice</span>
         <button class="quiet-button" id="translateAll" type="button" aria-pressed="false">Traduzir instruções</button>
@@ -346,7 +346,7 @@
             <p class="completion-status" id="completionStatus" aria-live="polite"></p>
           </form>
         </div>
-        <img class="teachers-sticker" src="teachers-sticker-american-v2.png" alt="Small Talk teachers illustration" width="420" height="420">
+        <img class="teachers-sticker" src="teachers-sticker-american-v3.png" alt="Small Talk teachers illustration" width="420" height="420">
       </div>
       <div class="completion-success" id="completionSuccess" role="status" hidden><strong>Report sent. Thank you!</strong><br>You can now return to the HeroSpark platform to complete the other exercises.<br><button class="platform-back-button" id="platformBackButton" type="button"><span aria-hidden="true">←</span> Back to the platform</button></div>
     </section>
@@ -354,11 +354,11 @@
   </main>
   <script>
     window.pronunciadaReady = new Promise(resolve => {
-      window.Module = {locateFile: path => 'Pronunciada/' + path, onRuntimeInitialized: resolve};
+      window.Module = {locateFile: path => path, onRuntimeInitialized: resolve};
     });
   </script>
-  <script src="Pronunciada/pronunciada.js"></script>
-  <script src="Pronunciada/pronunciada-wasm-main.js"></script>
+  <script src="pronunciada.js"></script>
+  <script src="pronunciada-wasm-main.js"></script>
   <script>
     (() => {
       // Fill these values after creating the fixed-recipient report template in EmailJS.
@@ -570,10 +570,13 @@
       }
       function loadScorer() {
         if (!scorerPromise) scorerPromise = (async () => {
-          const response = await fetch('Pronunciada/models/model.onnx');
-          if (!response.ok) throw new Error('Could not load the pronunciation model.');
-          const model = new Uint8Array(await response.arrayBuffer());
-          const bundleResponse = await fetch('Pronunciada/models/pronunciada-en.bin');
+          const partResponses = await Promise.all(Array.from({length: 7}, (_, i) => fetch(`model-part-${i + 1}.bin`)));
+          if (partResponses.some(response => !response.ok)) throw new Error('Could not load the pronunciation model.');
+          const parts = await Promise.all(partResponses.map(response => response.arrayBuffer().then(bytes => new Uint8Array(bytes))));
+          const model = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+          let modelOffset = 0;
+          for (const part of parts) { model.set(part, modelOffset); modelOffset += part.length; }
+          const bundleResponse = await fetch('pronunciada-en.bin');
           if (!bundleResponse.ok) throw new Error('Could not load the English pronunciation data.');
           const bundle = new Uint8Array(await bundleResponse.arrayBuffer());
           await window.pronunciadaReady;
