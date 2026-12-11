@@ -447,7 +447,8 @@
       }
       function loadScorer() {
         if (!scorerPromise) scorerPromise = (async () => {
-          const modelParts = await Promise.all(['model-part-1.bin', 'model-part-2.bin', 'model-part-3.bin'].map(async name => {
+          const modelParts = await Promise.all(Array.from({length: 7}, async (_, i) => {
+            const name = 'model-part-' + (i + 1) + '.bin';
             const response = await fetch(name);
             if (!response.ok) throw new Error('Could not load pronunciation model part: ' + name);
             return new Uint8Array(await response.arrayBuffer());
