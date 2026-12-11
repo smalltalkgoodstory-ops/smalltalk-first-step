@@ -102,8 +102,9 @@
       min-height: 38px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
       background: white; color: var(--wine); font-size: .82rem; font-weight: 750; text-decoration: none; cursor: pointer;
     }
-    .record-button { border-color: #b34550; color: #a12634; }
-    .record-button.is-recording { background: #a12634; color: white; animation: pulse 1.2s ease-in-out infinite; }
+    .record-button { border-color: var(--sky-ink); background: var(--sky-ink); color: white; }
+    .record-button:hover:not(:disabled) { border-color: #315d86; background: #315d86; }
+    .record-button.is-recording { border-color: #315d86; background: #315d86; color: white; animation: pulse 1.2s ease-in-out infinite; }
     .stop-button { background: var(--wine); color: white; }
     .record-button:disabled, .stop-button:disabled { cursor: not-allowed; opacity: .45; }
     .recording-status { min-height: 18px; margin: 7px 0 0; color: var(--muted); font-size: .76rem; }
@@ -116,7 +117,7 @@
     .score-result { margin-top: 9px; padding: 11px 13px; border-radius: 12px; background: #f1f6fa; color: #334a60; font-size: .82rem; }
     .score-result strong { color: var(--wine); }
     .score-result p { margin: 4px 0 0; }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 5px #a1263424; } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 5px #3f6f9c24; } }
     .done-button { display: inline-flex; align-items: center; gap: 7px; margin-top: 11px; padding: 6px 0; border: 0; background: transparent; color: var(--muted); font-size: .82rem; }
     .done-button[aria-pressed="true"] { color: var(--sky-ink); }
     .done-icon { display: grid; width: 19px; height: 19px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; font-size: .75rem; }
