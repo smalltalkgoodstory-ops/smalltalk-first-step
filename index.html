@@ -337,7 +337,6 @@
   </script>
   <script src="pronunciada.js"></script>
   <script src="pronunciada-wasm-main.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
   <script>
     (() => {
       // Fill these values after creating the fixed-recipient report template in EmailJS.
@@ -345,7 +344,6 @@
       const REPORT_EMAILJS_PUBLIC_KEY = 'P2Qp2Xrzhgg76KdRg';
       const REPORT_EMAILJS_SERVICE_ID = 'service_zy3ciix';
       const REPORT_EMAILJS_TEMPLATE_ID = 'template_7cryc6w';
-      if (window.emailjs && REPORT_EMAILJS_PUBLIC_KEY) emailjs.init({publicKey: REPORT_EMAILJS_PUBLIC_KEY, blockHeadless: true, limitRate: {id: 'smalltalk-pronunciation-report', throttle: 10000}});
       const completionForm = document.getElementById('completionForm');
       const completionSubmit = document.getElementById('completionSubmit');
       const completionStatus = document.getElementById('completionStatus');
@@ -370,13 +368,27 @@
         completionStatus.className = 'completion-status';
         completionStatus.textContent = 'Sending your report…';
         try {
-          await emailjs.send(REPORT_EMAILJS_SERVICE_ID, REPORT_EMAILJS_TEMPLATE_ID, {
-            student_name: name,
-            student_email: email,
-            exercise_name: 'First Step · Consonant to Vowel (C + V) · Drill 1',
-            report_text: report,
-            submitted_at: new Date().toLocaleString()
+          const escapeHtml = value => String(value).replace(/[&<>\"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));
+          const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              service_id: REPORT_EMAILJS_SERVICE_ID,
+              template_id: REPORT_EMAILJS_TEMPLATE_ID,
+              user_id: REPORT_EMAILJS_PUBLIC_KEY,
+              template_params: {
+                student_name: name,
+                student_name_html: escapeHtml(name),
+                student_email: email,
+                student_email_html: escapeHtml(email),
+                exercise_name: 'First Step · Consonant to Vowel (C + V) · Drill 1',
+                exercise_name_html: escapeHtml('First Step · Consonant to Vowel (C + V) · Drill 1'),
+                report_text: escapeHtml(report),
+                submitted_at: new Date().toLocaleString()
+              }
+            })
           });
+          if (!response.ok) throw new Error('EmailJS returned HTTP ' + response.status);
           completionForm.hidden = true;
           completionSuccess.hidden = false;
         } catch (error) {
